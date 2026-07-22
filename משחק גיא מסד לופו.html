@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מסלול ההחלטות 🎯</title>
+<style>
+  :root{
+    --bg-dark: #14101f;
+    --bg-card: #1f1832;
+    --purple: #8b5cf6;
+    --purple-light: #a78bfa;
+    --green: #22c55e;
+    --green-light: #4ade80;
+    --orange: #f97316;
+    --orange-light: #fb923c;
+    --text-light: #f3f0ff;
+    --text-muted: #b7aed1;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body{
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: radial-gradient(circle at 20% 20%, #241a3d 0%, var(--bg-dark) 60%);
+    color: var(--text-light);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    direction: rtl;
+  }
+
+  .game-container{
+    width: 100%;
+    max-width: 640px;
+    background: var(--bg-card);
+    border-radius: 28px;
+    padding: 28px 26px 34px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(139,92,246,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .game-container::before{
+    content: '';
+    position: absolute;
+    top: -80px;
+    left: -80px;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(139,92,246,0.35), transparent 70%);
+    pointer-events: none;
+  }
+  .game-container::after{
+    content: '';
+    position: absolute;
+    bottom: -100px;
+    right: -100px;
+    width: 260px;
+    height: 260px;
+    background: radial-gradient(circle, rgba(249,115,22,0.25), transparent 70%);
+    pointer-events: none;
+  }
+
+  h1.title{
+    text-align: center;
+    font-size: 1.7rem;
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, var(--purple-light), var(--orange-light), var(--green-light));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 800;
+    position: relative;
+    z-index: 1;
+  }
+
+  .subtitle{
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-bottom: 22px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---- מסלול התקדמות (ללא חשיפת ניקוד) ---- */
+  .progress-wrap{
+    position: relative;
+    z-index: 1;
+    margin-bottom: 26px;
+  }
+
+  .progress-label{
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .progress-label span#stepCounter{
+    color: var(--green-light);
+    font-weight: 800;
+  }
+
+  .bar-track{
+    width: 100%;
+    height: 16px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill{
+    height: 100%;
+    border-radius: 20px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--purple), var(--green), var(--orange));
+    box-shadow: 0 0 14px rgba(139,92,246,0.6);
+    transition: width 0.6s cubic-bezier(.4,1.4,.6,1);
+  }
+
+  /* ---- כרטיס תרחיש ---- */
+  .scenario-card{
+    background: rgba(255,255,255,0.03);
+    border-radius: 20px;
+    padding: 22px 20px;
+    border: 1px solid rgba(255,255,255,0.07);
+    position: relative;
+    z-index: 1;
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn{
+    from{ opacity: 0; transform: translateY(14px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .scenario-emoji{
+    font-size: 2.6rem;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .scenario-text{
+    font-size: 1.08rem;
+    line-height: 1.7;
+    text-align: center;
+    color: var(--text-light);
+    margin-bottom: 22px;
+  }
+
+  .options{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .option-btn{
+    background: linear-gradient(135deg, rgba(139,92,246,0.18), rgba(34,197,94,0.12));
+    border: 1.5px solid rgba(255,255,255,0.12);
+    color: var(--text-light);
+    padding: 16px 20px;
+    border-radius: 18px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: right;
+    transition: all 0.25s ease;
+    line-height: 1.5;
+  }
+
+  .option-btn:hover{
+    transform: translateY(-3px) scale(1.015);
+    border-color: var(--purple-light);
+    box-shadow: 0 8px 22px rgba(139,92,246,0.35);
+    background: linear-gradient(135deg, rgba(139,92,246,0.32), rgba(34,197,94,0.2));
+  }
+
+  .option-btn:active{
+    transform: translateY(0) scale(0.99);
+  }
+
+  /* ---- מסך סיכום ---- */
+  .summary-screen{
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    animation: fadeIn 0.6s ease;
+  }
+
+  .summary-emoji{
+    font-size: 3.4rem;
+    margin-bottom: 12px;
+  }
+
+  .summary-title{
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+    color: var(--green-light);
+  }
+
+  .summary-text{
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--text-muted);
+    margin-bottom: 26px;
+  }
+
+  .final-stats{
+    display: flex;
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+
+  .stat-block{
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border-radius: 16px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .stat-label{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .stat-value{
+    font-weight: 800;
+    color: var(--text-light);
+  }
+
+  .final-bar-track{
+    width: 100%;
+    height: 14px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .final-bar-fill{
+    height: 100%;
+    border-radius: 20px;
+    width: 50%;
+    transition: width 1s cubic-bezier(.4,1.4,.6,1);
+  }
+  .final-bar-fill.study{
+    background: linear-gradient(90deg, var(--purple), var(--purple-light));
+    box-shadow: 0 0 12px rgba(139,92,246,0.6);
+  }
+  .final-bar-fill.social{
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+    box-shadow: 0 0 12px rgba(249,115,22,0.6);
+  }
+
+  .replay-btn{
+    background: linear-gradient(135deg, var(--green), var(--purple));
+    border: none;
+    color: white;
+    padding: 16px 34px;
+    border-radius: 20px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 24px rgba(34,197,94,0.35);
+  }
+
+  .replay-btn:hover{
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 12px 30px rgba(139,92,246,0.5);
+  }
+
+  .hidden{ display: none !important; }
+
+  @media (max-width: 480px){
+    .game-container{ padding: 20px 16px 26px; border-radius: 20px; }
+    h1.title{ font-size: 1.35rem; }
+    .scenario-emoji{ font-size: 2.1rem; }
+    .scenario-text{ font-size: 0.98rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+  <h1 class="title">🎯 מסלול ההחלטות</h1>
+  <p class="subtitle">15 רגעים של בחירה — בסוף הדרך תגלה/י מה הם מספרים עליך</p>
+
+  <!-- מסלול התקדמות כללי, ללא חשיפת ניקוד -->
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>ההתקדמות שלך במסלול</span>
+      <span id="stepCounter">שלב 1 מתוך 15</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" id="progressBar"></div>
+    </div>
+  </div>
+
+  <!-- כרטיס תרחיש -->
+  <div class="scenario-card" id="scenarioCard">
+    <div class="scenario-emoji" id="scenarioEmoji">🤔</div>
+    <div class="scenario-text" id="scenarioText"></div>
+    <div class="options" id="optionsWrap"></div>
+  </div>
+
+  <!-- מסך סיכום -->
+  <div class="summary-screen hidden" id="summaryScreen">
+    <div class="summary-emoji" id="summaryEmoji">🌟</div>
+    <div class="summary-title" id="summaryTitle"></div>
+    <div class="summary-text" id="summaryText"></div>
+    <div class="final-stats">
+      <div class="stat-block">
+        <div class="stat-label">
+          <span>📚 הצלחה בלימודים</span>
+          <span class="stat-value" id="finalStudyValue">50%</span>
+        </div>
+        <div class="final-bar-track">
+          <div class="final-bar-fill study" id="finalStudyBar"></div>
+        </div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-label">
+          <span>🎉 חיי חברה</span>
+          <span class="stat-value" id="finalSocialValue">50%</span>
+        </div>
+        <div class="final-bar-track">
+          <div class="final-bar-fill social" id="finalSocialBar"></div>
+        </div>
+      </div>
+    </div>
+    <button class="replay-btn" id="replayBtn">🔄 שחק שוב</button>
+  </div>
+</div>
+
+<script>
+  // ---------- נתוני משחק ----------
+  // כל תרחיש: תיאור ניטרלי + שתי אפשרויות ניטרליות.
+  // study/social הם ניקוד סמוי שלא נחשף לשחקן במהלך המשחק.
+  const scenarios = [
+    {
+      emoji: "📱🎉",
+      text: "מחר יש לך מבחן חשוב בבוקר, אבל חברה הכי טובה שלך מזמינה אותך למסיבת יום הולדת הערב שכולם הולכים אליה. מה תעשה?",
+      options: [
+        { label: "אשאר הערב בבית ואתכונן ברוגע למחר", study: 6, social: -2 },
+        { label: "אלך למסיבה ואסתדר עם המבחן איכשהו", study: -4, social: 6 }
+      ]
+    },
+    {
+      emoji: "👥📝",
+      text: "המורה מציע/ה עבודה נוספת שיכולה לשפר לך את הציון, אבל היא דורשת זמן רב שבו לא תוכל/י לצאת לטיול המתוכנן עם החברים. איך תבחר/י?",
+      options: [
+        { label: "אקח על עצמי את המשימה הנוספת", study: 6, social: -3 },
+        { label: "אצא לטיול כמו שתכננו מראש", study: -3, social: 6 }
+      ]
+    },
+    {
+      emoji: "🎮📖",
+      text: "יש לך שיעורי בית שטרם התחלת, וגם קבוצת החברים שלך מזמינה אותך למשחק מקוון משותף עכשיו. מה עדיף בעיניך?",
+      options: [
+        { label: "אתחיל בשיעורי הבית קודם", study: 5, social: -2 },
+        { label: "אצטרף למשחק עם החברים", study: -3, social: 5 }
+      ]
+    },
+    {
+      emoji: "🛍️📚",
+      text: "בעוד שבוע מבחן גדול, אבל היום נפתחת חנות חדשה בקניון וכל החברים הולכים לבדוק אותה. מה תבחר/י?",
+      options: [
+        { label: "אשאר ואתחיל להתכונן מוקדם למבחן", study: 5, social: -3 },
+        { label: "אצא עם החברים לבדוק את החנות", study: -3, social: 5 }
+      ]
+    },
+    {
+      emoji: "🎨🍕",
+      text: "יש לך תחביב אישי שרצית להתקדם בו הערב, אבל גם הזמנה לבלות עם קבוצת חברים ליד הבית. מה יקרה הערב?",
+      options: [
+        { label: "אתמקד בתחביב שלי לבד", study: 4, social: -2 },
+        { label: "אצא לבלות עם החברים", study: -2, social: 4 }
+      ]
+    },
+    {
+      emoji: "📺📗",
+      text: "יש ספר חובה שצריך לקרוא לקראת המבחן, אבל גם פרק חדש של הסדרה האהובה על כל החברים עולה הערב וכולם רוצים לצפות יחד. מה תעשה?",
+      options: [
+        { label: "אקרא בספר כמתוכנן", study: 6, social: -3 },
+        { label: "אצפה בסדרה יחד עם החברים", study: -3, social: 6 }
+      ]
+    },
+    {
+      emoji: "🤝💼",
+      text: "מציעים לך להצטרף לפרויקט קבוצתי לימודי מאתגר שדורש הרבה זמן, אבל זה בדיוק הזמן שבו קבעת לנוח ולבלות בשקט. מה תחליט/י?",
+      options: [
+        { label: "אצטרף לפרויקט ואשקיע בו", study: 6, social: -2 },
+        { label: "אשמור על הזמן הפנוי שתכננתי", study: -2, social: 3 }
+      ]
+    },
+    {
+      emoji: "👨‍👩‍👧🎈",
+      text: "ההורים שלך מבקשים עזרה בבית הערב, אבל בדיוק אז חברים מתכננים לצאת יחד לבלות. מה תבחר/י לעשות?",
+      options: [
+        { label: "אשאר ואעזור בבית כפי שהתבקשתי", study: 3, social: -3 },
+        { label: "אצא עם החברים כמתוכנן", study: -1, social: 5 }
+      ]
+    },
+    {
+      emoji: "💻🎂",
+      text: "יש לך מצגת חשובה להכין למחר, אבל גם הזמנה למסיבת יום הולדת של חבר/ה קרוב/ה שמתקיימת הערב. מה יהיה?",
+      options: [
+        { label: "אשאר ואכין את המצגת בקפידה", study: 6, social: -3 },
+        { label: "אלך למסיבה ואכין את המצגת מחר בבוקר", study: -4, social: 6 }
+      ]
+    },
+    {
+      emoji: "🧠🏕️",
+      text: "נפתח קורס העשרה מעניין שדורש ממך להיעדר מכמה מפגשי חברה קבועים, אבל מציע לך ללמוד תחום חדש. איך תבחר/י?",
+      options: [
+        { label: "אשתתף בקורס ההעשרה", study: 6, social: -2 },
+        { label: "אמשיך במפגשים החברתיים הקבועים שלי", study: -2, social: 5 }
+      ]
+    },
+    {
+      emoji: "📊🎳",
+      text: "יש לך שיעור תגבור חשוב הערב, אבל גם טיול קבוצתי ספונטני שכולם מצטרפים אליו. מה תעשה?",
+      options: [
+        { label: "אלך לשיעור התגבור", study: 6, social: -3 },
+        { label: "אצטרף לטיול הספונטני", study: -3, social: 6 }
+      ]
+    },
+    {
+      emoji: "⏰🎧",
+      text: "יש לך שעה פנויה: אפשר להשתמש בה כדי ללמוד עצמאית לקראת מבחן קרוב, או להצטרף לחוג העשרה חברתי שנפגש רק פעם בשבוע. מה תבחר/י?",
+      options: [
+        { label: "אנצל את השעה ללמידה עצמאית", study: 5, social: -2 },
+        { label: "אצטרף לחוג ההעשרה החברתי", study: -2, social: 5 }
+      ]
+    },
+    {
+      emoji: "🎓🎡",
+      text: "מתקרב מבחן כניסה משמעותי, אבל באותו שבוע מתקיים גם אירוע חברתי מיוחד שכולם מחכים לו. איך תתנהל/י?",
+      options: [
+        { label: "אתמקד בהכנה למבחן הכניסה", study: 7, social: -3 },
+        { label: "אשתתף באירוע החברתי", study: -3, social: 6 }
+      ]
+    },
+    {
+      emoji: "☀️📘",
+      text: "צריך לבחור בין קורס קיץ מקצועי לבין קייטנה חברתית עם חברים טובים. שני הדברים מתקיימים באותו מועד. מה תבחר/י?",
+      options: [
+        { label: "אירשם לקורס הקיץ המקצועי", study: 7, social: -3 },
+        { label: "אצטרף לקייטנה עם החברים", study: -3, social: 6 }
+      ]
+    },
+    {
+      emoji: "🏁🌟",
+      text: "זהו הרגע האחרון במסלול: יש לך הזדמנות אחרונה להשקיע במשהו — לסיים חומר לימודי שנשאר פתוח, או לבלות ערב אחרון משמעותי עם החברים לפני תקופה עמוסה. מה תבחר/י?",
+      options: [
+        { label: "אשלים את החומר הלימודי הפתוח", study: 6, social: -2 },
+        { label: "אבלה ערב איכות עם החברים", study: -2, social: 6 }
+      ]
+    }
+  ];
+
+  // ---------- מצב משחק ----------
+  let state = {
+    study: 50,
+    social: 50,
+    currentScenario: 0
+  };
+
+  const scenarioEmoji = document.getElementById('scenarioEmoji');
+  const scenarioText = document.getElementById('scenarioText');
+  const optionsWrap = document.getElementById('optionsWrap');
+  const scenarioCard = document.getElementById('scenarioCard');
+  const summaryScreen = document.getElementById('summaryScreen');
+  const progressBar = document.getElementById('progressBar');
+  const stepCounter = document.getElementById('stepCounter');
+
+  function clamp(v){ return Math.max(0, Math.min(100, v)); }
+
+  function updateProgress(){
+    const total = scenarios.length;
+    const pct = (state.currentScenario / total) * 100;
+    progressBar.style.width = pct + '%';
+    stepCounter.textContent = `שלב ${Math.min(state.currentScenario + 1, total)} מתוך ${total}`;
+  }
+
+  function renderScenario(){
+    const s = scenarios[state.currentScenario];
+    scenarioEmoji.textContent = s.emoji;
+    scenarioText.textContent = s.text;
+    optionsWrap.innerHTML = '';
+    s.options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt.label;
+      btn.addEventListener('click', () => handleChoice(opt));
+      optionsWrap.appendChild(btn);
+    });
+    updateProgress();
+  }
+
+  function handleChoice(opt){
+    state.study = clamp(state.study + opt.study);
+    state.social = clamp(state.social + opt.social);
+
+    state.currentScenario++;
+    if(state.currentScenario >= scenarios.length){
+      updateProgress();
+      showSummary();
+    } else {
+      renderScenario();
+    }
+  }
+
+  function showSummary(){
+    scenarioCard.classList.add('hidden');
+    summaryScreen.classList.remove('hidden');
+
+    const finalStudyBar = document.getElementById('finalStudyBar');
+    const finalSocialBar = document.getElementById('finalSocialBar');
+    const finalStudyValue = document.getElementById('finalStudyValue');
+    const finalSocialValue = document.getElementById('finalSocialValue');
+
+    // אנימציה: מתחילים מ-50% ואז עוברים לערך הסופי
+    finalStudyBar.style.width = '50%';
+    finalSocialBar.style.width = '50%';
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        finalStudyBar.style.width = state.study + '%';
+        finalSocialBar.style.width = state.social + '%';
+        finalStudyValue.textContent = state.study + '%';
+        finalSocialValue.textContent = state.social + '%';
+      }, 150);
+    });
+
+    const summaryEmoji = document.getElementById('summaryEmoji');
+    const summaryTitle = document.getElementById('summaryTitle');
+    const summaryText = document.getElementById('summaryText');
+
+    const avg = (state.study + state.social) / 2;
+    const balanced = Math.abs(state.study - state.social) <= 15;
+
+    if(balanced && avg >= 55){
+      summaryEmoji.textContent = "⚖️🌟";
+      summaryTitle.textContent = "איזון מרשים!";
+      summaryText.textContent = "לאורך המסלול הצלחת למצוא איזון יפה בין הלימודים לחיי החברה. זו בדיוק המיומנות שתלווה אותך גם בהמשך החיים — לדעת לשקול כל החלטה ולראות את התמונה המלאה. המשך/י כך! 💪";
+    } else if(state.study > state.social + 15){
+      summaryEmoji.textContent = "📚🏆";
+      summaryTitle.textContent = "משקיע/ה מצטיין/ת!";
+      summaryText.textContent = "לאורך הדרך בחרת להתמקד בעיקר בלימודים ובמטרות האישיות שלך, וזה בהחלט ישתלם לך בעתיד. רק זכור/י שגם רגעים עם חברים הם חלק חשוב מהצמיחה שלך — נסה/י למצוא זמן גם לזה. 😊";
+    } else if(state.social > state.study + 15){
+      summaryEmoji.textContent = "🎉🤝";
+      summaryTitle.textContent = "נשמת החברה!";
+      summaryText.textContent = "לאורך הדרך בחרת לתת עדיפות לחברים ולרגעים המשותפים, וזה בונה קשרים חשובים לחיים. חשוב לזכור גם להשקיע רגעים בלימודים ובמטרות אישיות — כדי שגם העתיד שלך יפרח. 🌱";
+    } else {
+      summaryEmoji.textContent = "🙂✨";
+      summaryTitle.textContent = "כל בחירה היא הזדמנות ללמידה!";
+      summaryText.textContent = "בכל החלטה יש רווח ולפעמים גם ויתור קטן, וזה חלק טבעי מהחיים. הדבר החשוב באמת הוא שלמדת להקשיב לעצמך ולשקול את הצעדים שלך לאורך כל המסלול. בהצלחה בהחלטות הבאות! 🚀";
+    }
+  }
+
+  function resetGame(){
+    state = { study: 50, social: 50, currentScenario: 0 };
+    summaryScreen.classList.add('hidden');
+    scenarioCard.classList.remove('hidden');
+    renderScenario();
+  }
+
+  document.getElementById('replayBtn').addEventListener('click', resetGame);
+
+  // אתחול ראשוני
+  renderScenario();
+</script>
+
+</body>
+</html>
